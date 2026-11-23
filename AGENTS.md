@@ -12,7 +12,7 @@ FastMCP, Starlette, React, Vite and port-claiming standards do **not** apply her
 | Crate | Tier | Contents |
 |---|---|---|
 | `crates/bookcraft-core` | L1 | `library.rs` (read-only Calibre), `convert.rs` (`ebook-convert`), `ingest.rs` (HTML->Markdown), `dispatch` |
-| `crates/bookcraft-mcp` | L2 | `bookcraft-cli` - clap CLI + hand-rolled MCP 2024-11-05 stdio loop |
+| `crates/bookcraft-mcp` | L2 | `bookcraft-cli` - clap CLI + hand-rolled MCP 2026-07-28 stdio loop |
 | `crates/bookcraft-app` | L3 | `bookcraft-app` - eframe/egui desktop shelf calling `dispatch` in-process, `--smoke` headless checks |
 
 There is an L3 app. It must never spawn `bookcraft-cli.exe`, never open a port, and never

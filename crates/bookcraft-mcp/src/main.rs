@@ -243,7 +243,7 @@ enum Commands {
     },
     /// List the MCP tool surface as JSON
     Tools,
-    /// Run the MCP 2024-11-05 stdio server
+    /// Run the MCP 2026-07-28 stdio server
     Mcp,
 }
 
@@ -1109,9 +1109,9 @@ fn merge_defaults(defaults: &Map<String, Value>, arguments: Value) -> Value {
     Value::Object(merged)
 }
 
-/// Hand-rolled MCP 2024-11-05 line-delimited stdio loop.
+/// Hand-rolled MCP 2026-07-28 line-delimited stdio loop.
 fn run_mcp_stdio(defaults: &Map<String, Value>) {
-    eprintln!("[bookcraft-mcp] starting MCP stdio loop (2024-11-05)");
+    eprintln!("[bookcraft-mcp] starting MCP stdio loop (2026-07-28)");
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
 
@@ -1141,7 +1141,7 @@ fn run_mcp_stdio(defaults: &Map<String, Value>) {
                 "jsonrpc": "2.0",
                 "id": id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": "2026-07-28",
                     "capabilities": { "tools": { "listChanged": false } },
                     "serverInfo": { "name": APP_NAME, "version": APP_VERSION }
                 }

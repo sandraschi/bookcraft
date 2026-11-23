@@ -24,7 +24,7 @@ It did not compile.
   - `convert.rs` - `ebook-convert` discovery, format validation, collision-free output.
   - `ingest.rs` - deterministic HTML -> Markdown with a 16 MiB cap.
 - Implemented L2 `crates/bookcraft-mcp/src/main.rs`: clap CLI (10 verbs) + hand-rolled MCP
-  2024-11-05 stdio loop (8 tools, dotted aliases).
+  2026-07-28 stdio loop (8 tools, dotted aliases).
 - Added 24 tests, `justfile`, `README.md`, `INSTALL.md`, `AGENTS.md`, `CHANGELOG.md`,
   `docs/PRD.md`, `docs/TOOLS.md`, `start.ps1`, `start.bat`, and the ingest fixture.
 - Built L3 `crates/bookcraft-app` (egui 0.37, seven views, `--smoke`, parity tests);

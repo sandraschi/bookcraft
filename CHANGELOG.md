@@ -119,7 +119,7 @@ Initial L1 + L2 implementation (Wave-2 craft, `craft-fleet-rebuild` PLAN #8).
 - **L2 `bookcraft-cli`**
   - `status`, `list`, `search`, `info`, `grep`, `stats`, `convert`, `ingest`, `tools`, `mcp`;
     `--json` on every verb; exit code 1 on error.
-  - Hand-rolled MCP 2024-11-05 stdio loop with 8 tools and dotted/underscore name aliases.
+  - Hand-rolled MCP 2026-07-28 stdio loop with 8 tools and dotted/underscore name aliases.
 - 24 tests (19 core + 5 L2).
 
 ### Fixed during verification
