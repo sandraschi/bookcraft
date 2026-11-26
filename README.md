@@ -154,6 +154,8 @@ clippy clean with `unwrap/expect/panic/todo/unimplemented` denied, tests green, 
 
 ## Docs
 
+- [`HELP.md`](HELP.md) - operator quickstart, safety guarantees, CLI/MCP cheatsheet
+- Crate docs: [`crates/bookcraft-core/README.md`](crates/bookcraft-core/README.md) · [`crates/bookcraft-mcp/README.md`](crates/bookcraft-mcp/README.md) · [`crates/bookcraft-app/README.md`](crates/bookcraft-app/README.md)
 - `docs/PRD.md` - model, verbs, boundaries, recipe targets
 - `docs/TOOLS.md` - MCP tool reference
 - `docs/UI_PARITY.md` - shelf contract and known limits
