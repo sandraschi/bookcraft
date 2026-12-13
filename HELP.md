@@ -32,3 +32,62 @@ Full-power pure-Rust Calibre library manager (`bookcraft-core` L1, `bookcraft-mc
 
 - Crate Docs: [bookcraft-core](crates/bookcraft-core/README.md) · [bookcraft-mcp](crates/bookcraft-mcp/README.md) · [bookcraft-app](crates/bookcraft-app/README.md)
 - Reference Docs: [docs/PRD.md](docs/PRD.md) · [docs/TOOLS.md](docs/TOOLS.md) · [docs/UI_PARITY.md](docs/UI_PARITY.md) · [docs/PARITY.md](docs/PARITY.md)
+
+## Functions
+
+- **Browse and read**: the shelf with covers, in-shelf reading of excerpts, random picks.
+- **Search**: by metadata, and full text across the books (`grep`).
+- **Inspect**: book info, library stats, the database schema, reading statistics, unread books.
+- **Edit**: update metadata, add and remove books and formats, rename, bulk updates over a
+  multi-select.
+- **Tidy**: find duplicates and gaps in series.
+- **Collections**: save a search as a named collection and run it again.
+- **Convert** formats through Calibre's `ebook-convert`, and **ingest** a saved HTML page as
+  Markdown.
+- **Export** the catalog (CSV and other formats).
+
+## Usage (GUI, CLI & MCP)
+
+### In the window
+
+The views are Status, Library, Search, Grep, Stats, Convert, Ingest, Manage, Catalog, Share and
+Read. Pick several books in Library to update them together.
+
+### CLI
+
+```powershell
+bookcraft-cli --library "D:\Books\Calibre Library" search --query "dune"
+bookcraft-cli --library "D:\Books\Calibre Library" duplicates
+bookcraft-cli --library "D:\Books\Calibre Library" backup --force
+```
+
+### MCP
+
+`bookcraft-cli mcp` serves the 30 tools listed under CLI & MCP Reference above
+(`book_search`, `book_update`, `book_convert` and the rest; `docs/TOOLS.md` has the full list).
+
+## Tips & Tricks
+
+- Set `BOOKCRAFT_LIBRARY` once instead of passing `--library` every time.
+- BookCraft works while Calibre Desktop is open; there is no `calibredb` lock to wait for.
+- Run `backup --force` before a large bulk update you might want to undo by hand.
+- Set `BOOKCRAFT_ROOT` when an agent uses the MCP server, so it cannot reach paths outside it.
+- Save frequent searches as collections instead of retyping them.
+
+## Planned Extensions
+
+Open items in `docs/TIERED_PLAN.md` (as of 2026-12-13):
+
+- The full eight-menu bar and the five-dialog Help suite.
+- Navigation that follows the fleet pattern (View and Window control the panels).
+- A glyph check with no missing-font boxes, and `--smoke` parity.
+- A standalone release binary and NSIS installer.
+
+Out of scope by design (`docs/PRD.md`): live magazine scraping and logins (that is
+`readly-mcp`), and driving the Calibre desktop GUI.
+
+## Other Crafts
+
+- **democraft-mcp** holds the BookCraft demo recipes.
+- BookCraft reads and writes your Calibre library directly; it exchanges no data with other
+  craft apps (as of 2026-12-13).
