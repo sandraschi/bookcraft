@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BookCraft v1.0 — Technical Brochure &amp; Operator Handbook</title>
+  <title>BookCraft v1.0 - Technical Brochure &amp; Operator Handbook</title>
   <meta name="author" content="Sandra Schipal" />
   <style>
     @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -440,17 +440,17 @@ just run-ingest
 <li><code>AGENTS.md</code> - containment rules for agents working here</li>
 <li><code>HANDOVER.md</code> - what was done, what is next, what was deliberately skipped</li>
 </ul>
-<h2 class="section-title">Status — does today / next week / non-goals</h2>
+<h2 class="section-title">Status - does today / next week / non-goals</h2>
 <p><strong>Does today:</strong> v0.3.0, 3-tier (core/mcp/app); 15 MCP tools + 17 CLI</p>
 <p>verbs; 34 test fns; backup-before-write, trash-not-delete; PARITY docs;</p>
 <p>cutover made (BookCraft is the craft, rust-calibre-mcp stays the</p>
 <p>read-only dashboard).</p>
 <p><strong>Next week:</strong> Phase B (catalog rename/merge, analytics, export);</p>
 <p>Calibre-version matrix; convert-roundtrip timing baseline.</p>
-<p><strong>Non-goals:</strong> no cloud sync; no living-room-server scope creep — library</p>
+<p><strong>Non-goals:</strong> no cloud sync; no living-room-server scope creep - library</p>
 <p>manager, versioned honestly.</p>
-<h2 class="section-title">Lineage — the Storytold craft-app pattern</h2>
-<p>Storytold ArtCraft (storytold/artcraft — &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
+<h2 class="section-title">Lineage - the Storytold craft-app pattern</h2>
+<p>Storytold ArtCraft (storytold/artcraft - &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
 
   <div class="page-break"></div><h2 class="section-title">Product Requirements &amp; Architecture Specification</h2><p><strong>Source plan:</strong> <code>mcp-central-docs/projects/craft-fleet-rebuild/PLAN.md</code> &#167;5 #8,</p>
 <p>corrected 2026-11-05: BookCraft is a full-power Calibre manager, not a thin subset.</p>
