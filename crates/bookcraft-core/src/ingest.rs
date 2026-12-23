@@ -273,7 +273,7 @@ mod tests {
         let md = std::fs::read_to_string(&out)?;
         assert!(md.starts_with("---\ntitle: \"Issue 42 & the Sea\""));
         assert!(md.contains("# Issue 42 & the Sea"));
-        assert!(md.contains("First paragraph — with bold text."));
+        assert!(md.contains("First paragraph - with bold text."));
         assert!(md.contains("Second paragraph."));
         assert!(!md.contains("tracker"));
         assert!(!md.contains("enable js"));

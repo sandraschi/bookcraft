@@ -182,7 +182,7 @@ pub fn strip_html_tags(input: &str) -> String {
 pub fn decode_entities(input: &str) -> String {
     input
         .replace("&nbsp;", " ")
-        .replace("&mdash;", "—")
+        .replace("&mdash;", "-")
         .replace("&ndash;", "–")
         .replace("&quot;", "\"")
         .replace("&#39;", "'")

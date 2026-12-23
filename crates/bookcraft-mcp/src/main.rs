@@ -355,9 +355,9 @@ fn print_book_line(book: &Value) {
     let authors = authors_of(book);
     let formats = formats_of(book);
     if formats.is_empty() {
-        out!("  #{id}  {title} — {authors}");
+        out!("  #{id}  {title} - {authors}");
     } else {
-        out!("  #{id}  {title} — {authors} [{formats}]");
+        out!("  #{id}  {title} - {authors} [{formats}]");
     }
 }
 
@@ -393,7 +393,7 @@ fn print_human(op: &str, value: &Value) {
             );
             for hit in value["hits"].as_array().into_iter().flatten() {
                 out!(
-                    "  #{} {} — {}",
+                    "  #{} {} - {}",
                     hit["book_id"],
                     hit["title"].as_str().unwrap_or(""),
                     hit["snippet"].as_str().unwrap_or("")

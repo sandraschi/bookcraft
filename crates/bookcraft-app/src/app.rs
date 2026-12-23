@@ -1011,7 +1011,7 @@ impl BookApp {
                     &mut self.selected,
                     Some(id),
                     format!(
-                        "#{id} {} — {}",
+                        "#{id} {} - {}",
                         text(&book, "title"),
                         joined(&book, "authors")
                     ),
