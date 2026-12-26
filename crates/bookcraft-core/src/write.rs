@@ -1418,21 +1418,24 @@ mod tests {
     #[test]
     fn a_library_that_calibre_would_empty_is_not_written_to() -> Result<(), BookError> {
         let (_tmp, lib) = fixture()?;
+        add_empty_book(&lib, Some("Emma"), None, None)?;
+        std::fs::remove_dir_all(data_dir(&lib)?)?;
         let conn = Connection::open(lib.metadata_db_path())?;
+        let id = conn.query_row("SELECT id FROM books", [], |r| r.get(0))?;
         conn.pragma_update(None, "user_version", 0)?;
         drop(conn);
+        let title = Map::from_iter([("title".to_string(), json!("Persuasion"))]);
         let refusals = [
             add_empty_book(&lib, Some("Dune"), None, None),
-            set_metadata(&lib, 1, &serde_json::Map::new()),
-            remove_book(&lib, 1, false),
+            set_metadata(&lib, id, &title),
+            remove_book(&lib, id, false),
         ];
-        for refused in &refusals[..1] {
+        for refused in &refusals {
             assert!(matches!(refused, Err(BookError::Invalid(ref m)) if m.contains("Calibre")));
         }
-        assert!(refusals.iter().all(Result::is_err));
         // "Nothing was written" includes the backup folder.
         assert!(newest_backup(&data_dir(&lib)?).is_none());
-        assert_eq!(lib.stats()?["books"], 0);
+        assert_eq!(lib.detail(id)?["title"], "Emma");
         Ok(())
     }
 
