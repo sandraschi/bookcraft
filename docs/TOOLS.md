@@ -38,7 +38,7 @@ set once in the client config.
 | `book_bulk_update` | `ids`, `fields` object (required) | `updated`, `books[]`, `backup` |
 | `book_convert` | `id`, `to`, `out_dir` (required), `from` | `output`, `bytes`, `from`, `to`, `engine`, `elapsed_ms` |
 | `book_ingest` | `html`, `out` (required), `title` | `title`, `source`, `output`, `words`, `bytes` |
-| `book_init` | - (uses `library`) | `library`, `created`, `backup` |
+| `book_init` | - (uses `library`; needs an installed Calibre) | `library`, `created`, `backup` |
 
 ## Return shape
 

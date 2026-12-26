@@ -2,6 +2,26 @@
 
 All notable changes to BookCraft. Dates are real clock dates, not guesses.
 
+## Unreleased
+
+### Fixed
+
+- **Data loss: Calibre emptied libraries created by `init`.** They carried no schema version, so
+  Calibre took them for new files and rebuilt the database without the books. `init` now builds
+  the library from the schema of the installed Calibre. Checked with Calibre 9.20: it opens the
+  new library, sees the book, and BookCraft reads what Calibre then writes.
+- Libraries made by the old `init` are refused for writing, with the way to move them. Reading
+  still works. Their book files are in the library folder and are not affected.
+
+### Changed
+
+- `init` needs an installed Calibre. Without one it stops and leaves no files behind.
+
+### Known
+
+- BookCraft writes to the database while Calibre is open. That is by design (see the README), but
+  Calibre may still hold old values of the same book and write them back.
+
 ## 0.5.0 - 2026-11-05
 
 The beautiful update. All crates bumped to 0.5.0; no protocol changes (30 MCP tools).

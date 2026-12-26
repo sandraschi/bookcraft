@@ -36,9 +36,9 @@ pub const EDITABLE_FIELDS: &[&str] = &[
     "identifiers",
 ];
 
-/// Calibre 9 write-relevant shape, verbatim from the live `sqlite_master`,
-/// minus content-server and annotation tables BookCraft never touches.
-/// Single source of truth for fixtures and smoke libraries.
+/// Calibre 9 write-relevant shape, minus content-server and annotation tables BookCraft never
+/// touches. For test fixtures and smoke libraries only: Calibre itself cannot use a library with
+/// this shape, so `init_library` never writes it.
 pub const CALIBRE_WRITE_SCHEMA: &str = include_str!("schema.sql");
 
 /// Calibre's title sort, approximated: move a leading English article to the end,
@@ -276,6 +276,14 @@ pub fn open_writable(lib: &Library) -> Result<Connection, BookError> {
     let conn =
         Connection::open_with_flags(lib.metadata_db_path(), OpenFlags::SQLITE_OPEN_READ_WRITE)?;
     conn.busy_timeout(Duration::from_secs(30))?;
+    if schema_version(&conn)? == 0 {
+        return Err(BookError::Invalid(
+            "this library was created by an older BookCraft and is not safe to use: Calibre \
+             would empty it on opening. Nothing was written. Create a new library and add the \
+             book files from the folders of this one"
+                .into(),
+        ));
+    }
     conn.create_scalar_function(
         "title_sort",
         1,
@@ -445,9 +453,36 @@ fn find_duplicate(
     Ok(None)
 }
 
-/// Create a fresh Calibre-shaped library directory. Refuses when a metadata.db
-/// already exists there; never touches an existing library.
+/// The version Calibre stamps on a library. Calibre takes 0 for a new, empty file and builds the
+/// database afresh, which removes every book in it.
+fn schema_version(conn: &Connection) -> Result<i64, BookError> {
+    Ok(conn.pragma_query_value(None, "user_version", |r| r.get(0))?)
+}
+
+/// The schema file of the installed Calibre. It is read, not shipped: Calibre is GPL, and its own
+/// file always fits the version that will open the library.
+fn calibre_schema_file() -> Option<PathBuf> {
+    let tool = crate::convert::find_ebook_convert()?;
+    let tool = std::fs::canonicalize(&tool).unwrap_or(tool);
+    let dir = tool.parent()?;
+    [
+        "app/resources",
+        "resources",
+        "../Resources/resources",
+        "../share/calibre",
+    ]
+    .iter()
+    .map(|sub| dir.join(sub).join("metadata_sqlite.sql"))
+    .find(|p| p.is_file())
+}
+
+/// Create a fresh library directory that Calibre accepts as its own. Refuses when a metadata.db
+/// already exists there; never touches an existing library. Needs an installed Calibre.
 pub fn init_library(dir: &Path) -> Result<Value, BookError> {
+    init_library_from(dir, calibre_schema_file().as_deref())
+}
+
+fn init_library_from(dir: &Path, schema: Option<&Path>) -> Result<Value, BookError> {
     let db = if dir
         .file_name()
         .map(|n| n.eq_ignore_ascii_case("metadata.db"))
@@ -465,14 +500,36 @@ pub fn init_library(dir: &Path) -> Result<Value, BookError> {
                 .unwrap_or_default()
         )));
     }
+    let schema = schema.ok_or_else(|| {
+        BookError::NotFound(
+            "cannot create a library: Calibre is not installed, and its schema is needed so that \
+             Calibre can open the library later. Install Calibre, or create the library there"
+                .into(),
+        )
+    })?;
+    let sql = std::fs::read_to_string(schema)?;
     if let Some(parent) = db.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)?;
         }
     }
-    let conn = Connection::open(&db)?;
-    conn.execute_batch(CALIBRE_WRITE_SCHEMA)?;
-    drop(conn);
+    let built = Connection::open(&db)
+        .map_err(BookError::from)
+        .and_then(|conn| {
+            conn.execute_batch(&sql)?;
+            if schema_version(&conn)? == 0 {
+                return Err(BookError::Invalid(format!(
+                    "{} sets no schema version, so Calibre would empty the library",
+                    schema.display()
+                )));
+            }
+            Ok(())
+        });
+    if let Err(e) = built {
+        // Only the file created a moment ago; an existing library was refused above.
+        let _ = std::fs::remove_file(&db);
+        return Err(e);
+    }
     let lib = Library::open(db.parent().unwrap_or(Path::new(".")))?;
     let _ = ensure_backup(&lib, true);
     Ok(json!({
@@ -1311,12 +1368,101 @@ mod tests {
     #[test]
     fn init_creates_an_openable_library() -> Result<(), BookError> {
         let tmp = tempfile::tempdir().map_err(BookError::Io)?;
+        let sql = tmp.path().join("metadata_sqlite.sql");
+        std::fs::write(&sql, FIXTURE_SCHEMA)?;
         let target = tmp.path().join("fresh");
-        let created = init_library(&target)?;
+        let created = init_library_from(&target, Some(&sql))?;
         assert_eq!(created["created"], true);
         let lib = Library::open(&target)?;
         assert_eq!(lib.stats()?["books"], 0);
-        assert!(matches!(init_library(&target), Err(BookError::Invalid(_))));
+        assert!(matches!(
+            init_library_from(&target, Some(&sql)),
+            Err(BookError::Invalid(_))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn a_new_library_carries_calibres_own_schema_and_version() -> Result<(), BookError> {
+        let tmp = tempfile::tempdir().map_err(BookError::Io)?;
+        let sql = tmp.path().join("metadata_sqlite.sql");
+        std::fs::write(
+            &sql,
+            format!("{FIXTURE_SCHEMA}\nCREATE TABLE only_calibre_has_this (id INTEGER);\nPRAGMA user_version = 99;"),
+        )?;
+        let target = tmp.path().join("fresh");
+        init_library_from(&target, Some(&sql))?;
+        let conn = Connection::open(target.join("metadata.db"))?;
+        assert_eq!(schema_version(&conn)?, 99);
+        assert!(has_table(&conn, "only_calibre_has_this"));
+        Ok(())
+    }
+
+    #[test]
+    fn without_a_usable_calibre_schema_init_fails_and_leaves_nothing() -> Result<(), BookError> {
+        let tmp = tempfile::tempdir().map_err(BookError::Io)?;
+        let unversioned = tmp.path().join("unversioned.sql");
+        std::fs::write(&unversioned, "CREATE TABLE books (id INTEGER);")?;
+        let broken = tmp.path().join("broken.sql");
+        std::fs::write(&broken, "CREATE TABLE books (id INTEGER); nonsense")?;
+        for sql in [None, Some(unversioned.as_path()), Some(broken.as_path())] {
+            let target = tmp.path().join("fresh");
+            assert!(init_library_from(&target, sql).is_err(), "{sql:?}");
+            let left = std::fs::read_dir(&target).map(|d| d.count()).unwrap_or(0);
+            assert_eq!(left, 0, "{sql:?}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_library_that_calibre_would_empty_is_not_written_to() -> Result<(), BookError> {
+        let (_tmp, lib) = fixture()?;
+        let conn = Connection::open(lib.metadata_db_path())?;
+        conn.pragma_update(None, "user_version", 0)?;
+        drop(conn);
+        let refused = add_empty_book(&lib, Some("Dune"), None, None);
+        assert!(matches!(refused, Err(BookError::Invalid(ref m)) if m.contains("Calibre")));
+        assert_eq!(lib.stats()?["books"], 0);
+        Ok(())
+    }
+
+    /// The real check: Calibre itself opens a library made here and keeps the book.
+    #[test]
+    fn calibre_keeps_the_books_of_a_new_library() -> Result<(), BookError> {
+        let Some(calibre) = crate::find_calibre_tool(
+            "calibre-debug.exe",
+            "calibre-debug",
+            "BOOKCRAFT_CALIBRE_DEBUG",
+        ) else {
+            eprintln!("SKIPPED: Calibre is not installed, nothing was checked");
+            return Ok(());
+        };
+        let tmp = tempfile::tempdir().map_err(BookError::Io)?;
+        let target = tmp.path().join("fresh");
+        init_library(&target)?;
+        let lib = Library::open(&target)?;
+        add_empty_book(
+            &lib,
+            Some("Moby Dick"),
+            Some("Herman Melville"),
+            Some("sea"),
+        )?;
+        let script = "import sys; from calibre.library import db; d = db(sys.argv[-1]).new_api; \
+            ids = d.all_book_ids(); print([(d.field_for(\"title\", i), d.field_for(\"authors\", i), \
+            d.field_for(\"tags\", i)) for i in ids]); d.set_field(\"publisher\", {i: \"Harper\" for i in ids}); d.close()";
+        let out = std::process::Command::new(calibre)
+            .args(["-c", script, "--"])
+            .arg(&target)
+            .output()?;
+        let seen = String::from_utf8_lossy(&out.stdout);
+        let errors = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            seen.contains("Moby Dick") && seen.contains("Herman Melville") && seen.contains("sea"),
+            "Calibre saw: {seen} {errors}"
+        );
+        assert_eq!(lib.stats()?["books"], 1);
+        // Written by Calibre, read here: both work on the same file.
+        assert_eq!(lib.stats()?["publishers"], 1);
         Ok(())
     }
 

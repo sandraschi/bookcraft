@@ -33,6 +33,10 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
   registering the same `title_sort`/`uuid4` functions Calibre's triggers call.
   `calibredb` is deliberately not used: it refuses every local operation while any Calibre
   program runs. A database that is not a Calibre library is rejected on open.
+- **New libraries are real Calibre libraries.** `init` uses the schema file of the installed
+  Calibre, so Calibre must be installed; without it `init` stops and creates nothing. Libraries
+  made by BookCraft 0.5.0 or older are refused for writing: Calibre would empty them on opening.
+  To move one, create a new library and add the book files from the old folders.
 - **A backup is taken first.** Every mutation copies `metadata.db` (plus the full-text
   index) to a timestamped backup under `%LOCALAPPDATA%\BookCraft\backups` (reused while
   younger than 120 s); the backup path is in every mutation result. `book backup` takes

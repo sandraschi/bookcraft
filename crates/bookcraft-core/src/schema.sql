@@ -93,3 +93,4 @@
                 THEN RAISE(ABORT, 'Foreign key violation: tags is still referenced')
             END;
         END;
+        PRAGMA user_version = 28;
