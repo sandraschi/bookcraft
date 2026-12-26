@@ -502,8 +502,9 @@ fn init_library_from(dir: &Path, schema: Option<&Path>) -> Result<Value, BookErr
     }
     let schema = schema.ok_or_else(|| {
         BookError::NotFound(
-            "cannot create a library: Calibre is not installed, and its schema is needed so that \
-             Calibre can open the library later. Install Calibre, or create the library there"
+            "cannot create a library: metadata_sqlite.sql of an installed Calibre was not found, \
+             and it is needed so that Calibre can open the library later. Install Calibre, or set \
+             BOOKCRAFT_EBOOK_CONVERT to the ebook-convert in its program folder"
                 .into(),
         )
     })?;
@@ -549,8 +550,8 @@ pub fn set_metadata(
     check_fields(fields)?;
     lib.detail(id)?;
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let dirtied = has_table(&conn, "metadata_dirtied");
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
 
@@ -601,8 +602,8 @@ pub fn bulk_update(
         lib.detail(*id)?;
     }
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let dirtied = has_table(&conn, "metadata_dirtied");
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut done = Vec::with_capacity(ids.len());
@@ -914,8 +915,8 @@ pub fn add_empty_book(
         })
         .unwrap_or_default();
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let dirtied = has_table(&conn, "metadata_dirtied");
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let id = insert_book_row(&tx, title, &author_list)?;
@@ -1013,8 +1014,8 @@ pub fn add_book(
         )));
     }
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let dirtied = has_table(&conn, "metadata_dirtied");
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
 
@@ -1134,8 +1135,8 @@ pub fn remove_book(lib: &Library, id: i64, permanent: bool) -> Result<Value, Boo
     let book = lib.detail(id)?;
     let title = book["title"].as_str().unwrap_or("").to_string();
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute("DELETE FROM books WHERE id = ?1", rusqlite::params![id])?;
     tx.commit()?;
@@ -1207,8 +1208,8 @@ pub fn add_format(
         .ok_or_else(|| BookError::Invalid(format!("{} has no usable extension", file.display())))?;
     let format = ext.to_ascii_uppercase();
 
-    let backup = ensure_backup(lib, false)?;
     let mut conn = open_writable(lib)?;
+    let backup = ensure_backup(lib, false)?;
     let dirtied = has_table(&conn, "metadata_dirtied");
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let rel: String = tx.query_row(
@@ -1420,8 +1421,17 @@ mod tests {
         let conn = Connection::open(lib.metadata_db_path())?;
         conn.pragma_update(None, "user_version", 0)?;
         drop(conn);
-        let refused = add_empty_book(&lib, Some("Dune"), None, None);
-        assert!(matches!(refused, Err(BookError::Invalid(ref m)) if m.contains("Calibre")));
+        let refusals = [
+            add_empty_book(&lib, Some("Dune"), None, None),
+            set_metadata(&lib, 1, &serde_json::Map::new()),
+            remove_book(&lib, 1, false),
+        ];
+        for refused in &refusals[..1] {
+            assert!(matches!(refused, Err(BookError::Invalid(ref m)) if m.contains("Calibre")));
+        }
+        assert!(refusals.iter().all(Result::is_err));
+        // "Nothing was written" includes the backup folder.
+        assert!(newest_backup(&data_dir(&lib)?).is_none());
         assert_eq!(lib.stats()?["books"], 0);
         Ok(())
     }
