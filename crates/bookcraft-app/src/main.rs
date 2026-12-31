@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! bookcraft-app: L3 desktop shelf for BookCraft (eframe/egui) plus `--smoke` headless checks.
 //!
 //! The GUI calls `bookcraft_core::dispatch` in-process. `--smoke` runs the same parity

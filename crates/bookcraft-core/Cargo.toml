@@ -1,6 +1,6 @@
 [package]
 name = "bookcraft-core"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2021"
 description = "L1 core for BookCraft: read-only Calibre library access, convert, and HTML ingest"
 license = "MIT OR Apache-2.0"

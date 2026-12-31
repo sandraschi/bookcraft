@@ -293,7 +293,7 @@ pub fn open_book(lib: &Library, id: i64, format: Option<&str>) -> Result<Value, 
     let (_, path) = lib.file_for(id, format)?;
     #[cfg(windows)]
     {
-        std::process::Command::new("cmd")
+        crate::quiet::command("cmd")
             .args(["/C", "start", "", &path.to_string_lossy()])
             .spawn()?;
     }

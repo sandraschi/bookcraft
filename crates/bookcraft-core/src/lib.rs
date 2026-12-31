@@ -15,6 +15,7 @@ pub mod convert;
 pub mod extract;
 pub mod ingest;
 pub mod library;
+mod quiet;
 pub mod write;
 
 use serde_json::{json, Value};
