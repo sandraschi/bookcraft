@@ -12,7 +12,7 @@ One binary, three surfaces: `bookcraft-cli <verb>` for humans and scripts,
 `bookcraft-cli mcp` for agents over stdio, and the `bookcraft-app` desktop shelf.
 All three call `bookcraft_core::dispatch`, so they cannot disagree.
 
-**Status: v0.5.0 - L1 core, L2 CLI/MCP (30 tools) and the L3 shelf (11 views: now with
+**Status: v0.5.1 - L1 core, L2 CLI/MCP (30 tools) and the L3 shelf (11 views: now with
 covers, in-shelf reading and multi-select bulk work), all verified (46 tests).
 Democraft recipes live in `democraft-mcp`. See `HANDOVER.md`.**
 

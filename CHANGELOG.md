@@ -2,7 +2,14 @@
 
 All notable changes to BookCraft. Dates are real clock dates, not guesses.
 
-## Unreleased
+## 0.5.1 - 2026-12-31
+
+- Fixed, data loss: Calibre emptied libraries that BookCraft had created with `init`. New libraries are now built from the schema of your installed Calibre and keep their books. If you made a library with an older BookCraft, do not open it in Calibre; BookCraft refuses to write to it and tells you how to move it. The book files themselves are safe.
+- `init` now needs an installed Calibre.
+- Fixed: The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- Fixed: No black console window beside the app.
+- MCP server: works with clients on an older protocol version.
+- New: a Windows installer.
 
 ### Fixed
 
